@@ -1,5 +1,12 @@
 import os
 import socket
+import sys
+import typing
+import warnings
+from collections.abc import Sequence
+from errno import errorcode
+from functools import partial, wraps
+from itertools import chain, count
 from sys import platform
 from functools import wraps, partial
 from itertools import count, chain
@@ -1294,8 +1301,12 @@ class Context(object):
             argument, the Connection instance.
         """
         @wraps(callback)
-        def wrapper(ssl, alert, arg):
-            callback(Connection._reverse_mapping[ssl])
+        def wrapper(ssl, alert, arg):  # type: ignore[no-untyped-def]
+            try:
+                callback(Connection._reverse_mapping[ssl])
+            except Exception:
+                sys.excepthook(*sys.exc_info())
+                return _lib.SSL_TLSEXT_ERR_ALERT_FATAL
             return 0
 
         self._tlsext_servername_callback = _ffi.callback(
