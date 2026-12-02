@@ -1,0 +1,38 @@
+name: py-27.yml
+on:
+  pull_request: {}
+  push: {}
+
+jobs:
+  py-27:
+    runs-on: ubuntu-20.04
+    strategy:
+      fail-fast: false
+      matrix:
+        PYTHON:
+          - {TOXENV: "py27"}
+          - {TOXENV: "py27-cryptographyMaster"}
+          - {TOXENV: "py27-cryptographyMinimum"}
+          - {TOXENV: "py27-twistedMaster"}
+          - {TOXENV: "check-manifest"}
+          - {TOXENV: "pypi-readme"}
+          - {TOXENV: "flake8"}
+          - {TOXENV: "docs"}
+    steps:
+      - name: PWD
+        run: pwd
+      - name: LS
+        run: ls
+
+      - name: Setup Python 2.7
+        run: |
+          apt update
+          apt install -y curl python2.7 git
+          curl -O https://bootstrap.pypa.io/pip/2.7/get-pip.py
+          /usr/bin/python2.7 get-pip.py --user
+          /usr/bin/python2.7 -m pip install --user virtualenv
+          /usr/bin/python2.7 -m virtualenv ~/.venv
+          ~/.venv/bin/pip install tox coverage
+
+      - name: Tox
+        run: ~/.venv/bin/tox -v
