@@ -11,7 +11,6 @@ jobs:
       matrix:
         PYTHON:
           # Base builds
-          - {VERSION: "2.7", TOXENV: "py27"}
           - {VERSION: "3.5", TOXENV: "py35"}
           - {VERSION: "3.6", TOXENV: "py36"}
           - {VERSION: "3.7", TOXENV: "py37"}
@@ -20,7 +19,6 @@ jobs:
           - {VERSION: "pypy2", TOXENV: "pypy"}
           - {VERSION: "pypy3", TOXENV: "pypy3"}
           # -cryptographyMaster
-          - {VERSION: "2.7", TOXENV: "py27-cryptographyMaster"}
           - {VERSION: "3.6", TOXENV: "py36-cryptographyMaster"}
           - {VERSION: "3.7", TOXENV: "py37-cryptographyMaster"}
           - {VERSION: "3.8", TOXENV: "py38-cryptographyMaster"}
@@ -28,24 +26,21 @@ jobs:
           - {VERSION: "pypy2", TOXENV: "pypy-cryptographyMaster"}
           - {VERSION: "pypy3", TOXENV: "pypy3-cryptographyMaster"}
           # -cryptographyMinimum
-          - {VERSION: "2.7", TOXENV: "py27-cryptographyMinimum"}
           - {VERSION: "3.5", TOXENV: "py35-cryptographyMinimum"}
           - {VERSION: "3.6", TOXENV: "py36-cryptographyMinimum"}
           - {VERSION: "3.7", TOXENV: "py37-cryptographyMinimum"}
           - {VERSION: "3.8", TOXENV: "py38-cryptographyMinimum"}
           - {VERSION: "3.9", TOXENV: "py39-cryptographyMinimum"}
-          - {VERSION: "pypy2.7", TOXENV: "pypy-cryptographyMinimum"}
           - {VERSION: "pypy3.7", TOXENV: "pypy3-cryptographyMinimum"}
           # Random order
-          - {VERSION: "2.7", TOXENV: "py27-randomorder"}
           - {VERSION: "3.9", TOXENV: "py39-randomorder"}
           # Downstreams
           - {VERSION: "3.7", TOXENV: "py37-twistedMaster"}
           # Meta
-          - {VERSION: "2.7", TOXENV: "check-manifest"}
-          - {VERSION: "2.7", TOXENV: "pypi-readme"}
+          - {VERSION: "3.9", TOXENV: "check-manifest"}
+          - {VERSION: "3.9", TOXENV: "pypi-readme"}
           - {VERSION: "3.9", TOXENV: "flake8"}
-          - {VERSION: "2.7", TOXENV: "docs"}
+          - {VERSION: "3.9", TOXENV: "docs"}
     name: "${{ matrix.PYTHON.TOXENV }}"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # 7.0.1
