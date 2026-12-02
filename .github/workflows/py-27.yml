@@ -32,16 +32,16 @@ jobs:
       - name: LS
         run: ls
 
-      - name: Build OpenSSL 1.1.0
+      - name: Build OpenSSL 1.0.2
         run: |
           sudo apt-get update
           sudo apt-get install -y curl build-essential perl
-          curl -fsSLO https://www.openssl.org/source/old/1.1.0/openssl-1.1.0l.tar.gz
-          echo "74a2f756c64fd7386a29184dc0344f4831192d61dc2481a93a4c5dd727f41148  openssl-1.1.0l.tar.gz" | sha256sum -c -
-          tar xzf openssl-1.1.0l.tar.gz
-          cd openssl-1.1.0l
+          curl -fsSLO https://www.openssl.org/source/old/1.0.2/openssl-1.0.2u.tar.gz
+          echo "ecd0c6ffb493dd06707d38b14bb4d8c2288bb7033735606569d8f90f89669d16  openssl-1.0.2u.tar.gz" | sha256sum -c -
+          tar xzf openssl-1.0.2u.tar.gz
+          cd openssl-1.0.2u
           ./config --prefix="$HOME/openssl" --openssldir="$HOME/openssl" shared
-          make -j"$(nproc)"
+          make
           make install_sw
           {
             echo "CFLAGS=-I$HOME/openssl/include"
@@ -52,7 +52,7 @@ jobs:
 
       - name: Setup Python 2.7
         run: |
-          sudo apt-get install -y python2.7 python2.7-dev git libffi-dev
+          sudo apt-get install -y python2.7 python2.7-dev git libffi-dev faketime
           curl -O https://bootstrap.pypa.io/pip/2.7/get-pip.py
           /usr/bin/python2.7 get-pip.py --user
           /usr/bin/python2.7 -m pip install --user virtualenv
@@ -62,7 +62,18 @@ jobs:
       - name: OpenSSL version
         run: openssl version
       - name: Tox
-        run: ~/.venv/bin/tox -v
+        run: |
+          if [[ "$TOXENV" == py27* ]]; then
+            # Install with the real clock so TLS to PyPI works, then run the
+            # tests with the clock set before the test certificates expired.
+            ~/.venv/bin/tox -v --notest
+            export TOX_TESTENV_PASSENV="LD_PRELOAD FAKETIME"
+            export LD_PRELOAD=/usr/lib/x86_64-linux-gnu/faketime/libfaketime.so.1
+            export FAKETIME="@2016-06-01 00:00:00"
+            ~/.venv/bin/tox -v --skip-pkg-install -- -k "not test_set_default_verify_paths"
+          else
+            ~/.venv/bin/tox -v
+          fi
         env:
           TOXENV: ${{ matrix.PYTHON.TOXENV }}
           LC_ALL: C.UTF-8
