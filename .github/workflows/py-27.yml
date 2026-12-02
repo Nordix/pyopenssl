@@ -8,6 +8,10 @@ on:
     branches:
       - 17.5.0-est
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   py-27:
     runs-on: ubuntu-22.04
