@@ -35,6 +35,8 @@ jobs:
           /usr/bin/python2.7 -m virtualenv ~/.venv
           ~/.venv/bin/pip install tox coverage
 
+      - name: OpenSSL version
+        run: openssl version
       - name: Tox
         run: ~/.venv/bin/tox -v
         env:
