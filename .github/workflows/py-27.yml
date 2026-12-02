@@ -34,10 +34,27 @@ jobs:
       - name: LS
         run: ls
 
-      - name: Setup Python 2.7
+      - name: Build OpenSSL 1.1.1
         run: |
           sudo apt-get update
-          sudo apt-get install -y curl python2.7 python2.7-dev git build-essential libssl-dev libffi-dev
+          sudo apt-get install -y curl build-essential perl
+          curl -fsSLO https://www.openssl.org/source/old/1.1.1/openssl-1.1.1w.tar.gz
+          echo "cf3098950cb4d853ad95c0841f1f9c6d3dc102dccfcacd521d93925208b76ac8  openssl-1.1.1w.tar.gz" | sha256sum -c -
+          tar xzf openssl-1.1.1w.tar.gz
+          cd openssl-1.1.1w
+          ./config --prefix="$HOME/openssl" --openssldir="$HOME/openssl" shared
+          make -j"$(nproc)"
+          make install_sw
+          {
+            echo "CFLAGS=-I$HOME/openssl/include"
+            echo "LDFLAGS=-L$HOME/openssl/lib -Wl,-rpath,$HOME/openssl/lib"
+            echo "LD_LIBRARY_PATH=$HOME/openssl/lib"
+            echo "PATH=$HOME/openssl/bin:$PATH"
+          } >> "$GITHUB_ENV"
+
+      - name: Setup Python 2.7
+        run: |
+          sudo apt-get install -y python2.7 python2.7-dev git libffi-dev
           curl -O https://bootstrap.pypa.io/pip/2.7/get-pip.py
           /usr/bin/python2.7 get-pip.py --user
           /usr/bin/python2.7 -m pip install --user virtualenv
