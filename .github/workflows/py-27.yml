@@ -1,7 +1,12 @@
 name: py-27.yml
 on:
-  pull_request: {}
-  push: {}
+  workflow_dispatch:
+  push:
+    branches:
+      - 17.5.0-est
+  pull_request:
+    branches:
+      - 17.5.0-est
 
 jobs:
   py-27:
