@@ -7,6 +7,7 @@ jobs:
   linux:
     runs-on: ubuntu-24.04
     strategy:
+      fail-fast: false
       matrix:
         PYTHON:
           # Base builds
@@ -33,8 +34,8 @@ jobs:
           - {VERSION: "3.7", TOXENV: "py37-cryptographyMinimum"}
           - {VERSION: "3.8", TOXENV: "py38-cryptographyMinimum"}
           - {VERSION: "3.9", TOXENV: "py39-cryptographyMinimum"}
-          - {VERSION: "pypy2", TOXENV: "pypy-cryptographyMinimum"}
-          - {VERSION: "pypy3", TOXENV: "pypy3-cryptographyMinimum"}
+          - {VERSION: "pypy2.7", TOXENV: "pypy-cryptographyMinimum"}
+          - {VERSION: "pypy3.7", TOXENV: "pypy3-cryptographyMinimum"}
           # Random order
           - {VERSION: "2.7", TOXENV: "py27-randomorder"}
           - {VERSION: "3.9", TOXENV: "py39-randomorder"}
