@@ -26,8 +26,8 @@ jobs:
 
       - name: Setup Python 2.7
         run: |
-          apt update
-          apt install -y curl python2.7 git
+          sudo apt-get update
+          sudo apt-get install -y curl python2.7 git
           curl -O https://bootstrap.pypa.io/pip/2.7/get-pip.py
           /usr/bin/python2.7 get-pip.py --user
           /usr/bin/python2.7 -m pip install --user virtualenv
