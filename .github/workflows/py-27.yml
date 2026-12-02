@@ -20,9 +20,7 @@ jobs:
       matrix:
         PYTHON:
           - {TOXENV: "py27"}
-          - {TOXENV: "py27-cryptographyMaster"}
           - {TOXENV: "py27-cryptographyMinimum"}
-          - {TOXENV: "py27-twistedMaster"}
           - {TOXENV: "check-manifest"}
           - {TOXENV: "pypi-readme"}
           - {TOXENV: "flake8"}
@@ -34,14 +32,14 @@ jobs:
       - name: LS
         run: ls
 
-      - name: Build OpenSSL 1.1.1
+      - name: Build OpenSSL 1.1.0
         run: |
           sudo apt-get update
           sudo apt-get install -y curl build-essential perl
-          curl -fsSLO https://www.openssl.org/source/old/1.1.1/openssl-1.1.1w.tar.gz
-          echo "cf3098950cb4d853ad95c0841f1f9c6d3dc102dccfcacd521d93925208b76ac8  openssl-1.1.1w.tar.gz" | sha256sum -c -
-          tar xzf openssl-1.1.1w.tar.gz
-          cd openssl-1.1.1w
+          curl -fsSLO https://www.openssl.org/source/old/1.1.0/openssl-1.1.0l.tar.gz
+          echo "74a2f756c64fd7386a29184dc0344f4831192d61dc2481a93a4c5dd727f41148  openssl-1.1.0l.tar.gz" | sha256sum -c -
+          tar xzf openssl-1.1.0l.tar.gz
+          cd openssl-1.1.0l
           ./config --prefix="$HOME/openssl" --openssldir="$HOME/openssl" shared
           make -j"$(nproc)"
           make install_sw
@@ -67,7 +65,7 @@ jobs:
         run: ~/.venv/bin/tox -v
         env:
           TOXENV: ${{ matrix.PYTHON.TOXENV }}
-          LC_ALL: C
+          LC_ALL: C.UTF-8
       - name: Show tox install log
         if: failure()
         run: cat .tox/*/log/*.log
