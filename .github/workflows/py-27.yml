@@ -33,7 +33,7 @@ jobs:
       - name: Setup Python 2.7
         run: |
           sudo apt-get update
-          sudo apt-get install -y curl python2.7 git
+          sudo apt-get install -y curl python2.7 python2.7-dev git build-essential libssl-dev libffi-dev
           curl -O https://bootstrap.pypa.io/pip/2.7/get-pip.py
           /usr/bin/python2.7 get-pip.py --user
           /usr/bin/python2.7 -m pip install --user virtualenv
