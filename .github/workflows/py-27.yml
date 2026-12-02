@@ -50,4 +50,7 @@ jobs:
         run: ~/.venv/bin/tox -v
         env:
           TOXENV: ${{ matrix.PYTHON.TOXENV }}
-          PYTHONIOENCODING: utf-8
+          LC_ALL: C
+      - name: Show tox install log
+        if: failure()
+        run: cat .tox/*/log/*.log
