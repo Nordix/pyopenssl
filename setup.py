@@ -95,7 +95,10 @@ if __name__ == "__main__":
         package_dir={"": "src"},
         install_requires=[
             # Fix cryptographyMinimum in tox.ini when changing this!
-            "cryptography>=2.1.4",
+            # cryptography 38.0.0 removed X509_V_FLAG_CB_ISSUER_CHECK, which
+            # this release dereferences at import; 37.0.4 is the last version
+            # that can import against 17.5.0.
+            "cryptography>=2.1.4,<38.0.0",
             "six>=1.5.2"
         ],
         extras_require={
