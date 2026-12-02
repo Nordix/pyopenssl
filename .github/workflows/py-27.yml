@@ -36,3 +36,5 @@ jobs:
 
       - name: Tox
         run: ~/.venv/bin/tox -v
+        env:
+          TOXENV: ${{ matrix.PYTHON.TOXENV }}
