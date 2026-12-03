@@ -95,7 +95,8 @@ if __name__ == "__main__":
         package_dir={"": "src"},
         install_requires=[
             # Fix cryptographyMinimum in tox.ini when changing this!
-            "cryptography>=2.1.4",
+            # cryptography 2.2 was released after the 17.5.0 build.
+            "cryptography>=2.1.4,<2.2",
             "six>=1.5.2"
         ],
         extras_require={

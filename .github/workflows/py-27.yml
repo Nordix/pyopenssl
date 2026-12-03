@@ -1,0 +1,82 @@
+name: py-27.yml
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 17.5.0-est
+  pull_request:
+    branches:
+      - 17.5.0-est
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  py-27:
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        PYTHON:
+          - {TOXENV: "py27"}
+          - {TOXENV: "py27-cryptographyMinimum"}
+          - {TOXENV: "check-manifest"}
+          - {TOXENV: "pypi-readme"}
+          - {TOXENV: "flake8"}
+          - {TOXENV: "docs"}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # 7.0.1
+      - name: PWD
+        run: pwd
+      - name: LS
+        run: ls
+
+      - name: Build OpenSSL 1.0.2
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y curl build-essential perl
+          curl -fsSLO https://www.openssl.org/source/old/1.0.2/openssl-1.0.2u.tar.gz
+          echo "ecd0c6ffb493dd06707d38b14bb4d8c2288bb7033735606569d8f90f89669d16  openssl-1.0.2u.tar.gz" | sha256sum -c -
+          tar xzf openssl-1.0.2u.tar.gz
+          cd openssl-1.0.2u
+          ./config --prefix="$HOME/openssl" --openssldir="$HOME/openssl" shared
+          make
+          make install_sw
+          {
+            echo "CFLAGS=-I$HOME/openssl/include"
+            echo "LDFLAGS=-L$HOME/openssl/lib -Wl,-rpath,$HOME/openssl/lib"
+            echo "LD_LIBRARY_PATH=$HOME/openssl/lib"
+            echo "PATH=$HOME/openssl/bin:$PATH"
+          } >> "$GITHUB_ENV"
+
+      - name: Setup Python 2.7
+        run: |
+          sudo apt-get install -y python2.7 python2.7-dev git libffi-dev faketime
+          curl -O https://bootstrap.pypa.io/pip/2.7/get-pip.py
+          /usr/bin/python2.7 get-pip.py --user
+          /usr/bin/python2.7 -m pip install --user virtualenv
+          /usr/bin/python2.7 -m virtualenv ~/.venv
+          ~/.venv/bin/pip install tox coverage
+
+      - name: OpenSSL version
+        run: openssl version
+      - name: Tox
+        run: |
+          if [[ "$TOXENV" == py27* ]]; then
+            # Install with the real clock so TLS to PyPI works, then run the
+            # tests with the clock set before the test certificates expired.
+            ~/.venv/bin/tox -v --notest
+            export TOX_TESTENV_PASSENV="LD_PRELOAD FAKETIME"
+            export LD_PRELOAD=/usr/lib/x86_64-linux-gnu/faketime/libfaketime.so.1
+            export FAKETIME="@2019-01-01 00:00:00"
+            ~/.venv/bin/tox -v --skip-pkg-install -- -k "not test_set_default_verify_paths"
+          else
+            ~/.venv/bin/tox -v
+          fi
+        env:
+          TOXENV: ${{ matrix.PYTHON.TOXENV }}
+          LC_ALL: C.UTF-8
+      - name: Show tox install log
+        if: failure()
+        run: cat .tox/*/log/*.log
