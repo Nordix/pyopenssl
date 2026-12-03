@@ -1,20 +1,14 @@
 import os
 import socket
 import sys
-import typing
-import warnings
-from collections.abc import Sequence
 from errno import errorcode
-from functools import partial, wraps
-from itertools import chain, count
-from sys import platform
 from functools import wraps, partial
 from itertools import count, chain
+from sys import platform
 from weakref import WeakValueDictionary
-from errno import errorcode
 
+from collections.abc import Sequence
 from cryptography.utils import deprecated
-
 from six import (
     binary_type as _binary_type, integer_types as integer_types, int2byte,
     indexbytes)
@@ -30,7 +24,6 @@ from OpenSSL._util import (
     text_to_bytes_and_warn as _text_to_bytes_and_warn,
     no_zero_allocator as _no_zero_allocator,
 )
-
 from OpenSSL.crypto import (
     FILETYPE_PEM, _PassphraseHelper, PKey, X509Name, X509, X509Store)
 
