@@ -7,7 +7,6 @@ from itertools import count, chain
 from sys import platform
 from weakref import WeakValueDictionary
 
-from collections.abc import Sequence
 from cryptography.utils import deprecated
 from six import (
     binary_type as _binary_type, integer_types as integer_types, int2byte,
