@@ -1712,7 +1712,7 @@ class TestServerNameCallback(object):
 
         excepthook_calls = []
 
-        def custom_excepthook(exc_type,exc_value,exc_tb):
+        def custom_excepthook(exc_type, exc_value, exc_tb):
             excepthook_calls.append((exc_type, exc_value, exc_tb))
 
         context = Context(SSLv23_METHOD)
