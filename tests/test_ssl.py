@@ -1699,9 +1699,7 @@ class TestServerNameCallback(object):
 
         assert args == [(server, b"foo1.example.com")]
 
-    def test_servername_callback_exception(
-        self, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
+    def test_servername_callback_exception(self, monkeypatch):
         """
         When the callback passed to `Context.set_tlsext_servername_callback`
         raises an exception, ``sys.excepthook`` is called with the exception
@@ -1709,18 +1707,12 @@ class TestServerNameCallback(object):
         """
         exc = TypeError("server name callback failed")
 
-        def servername(conn: Connection) -> None:
+        def servername(conn):
             raise exc
 
-        excepthook_calls: list[
-            tuple[type[BaseException], BaseException, object]
-        ] = []
+        excepthook_calls = []
 
-        def custom_excepthook(
-            exc_type: type[BaseException],
-            exc_value: BaseException,
-            exc_tb: object,
-        ) -> None:
+        def custom_excepthook(exc_type,exc_value,exc_tb):
             excepthook_calls.append((exc_type, exc_value, exc_tb))
 
         context = Context(SSLv23_METHOD)
