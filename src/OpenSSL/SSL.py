@@ -1,13 +1,13 @@
 import os
 import socket
-from sys import platform
+import sys
+from errno import errorcode
 from functools import wraps, partial
 from itertools import count, chain
+from sys import platform
 from weakref import WeakValueDictionary
-from errno import errorcode
 
 from cryptography.utils import deprecated
-
 from six import (
     binary_type as _binary_type, integer_types as integer_types, int2byte,
     indexbytes)
@@ -23,7 +23,6 @@ from OpenSSL._util import (
     text_to_bytes_and_warn as _text_to_bytes_and_warn,
     no_zero_allocator as _no_zero_allocator,
 )
-
 from OpenSSL.crypto import (
     FILETYPE_PEM, _PassphraseHelper, PKey, X509Name, X509, X509Store)
 
@@ -1294,8 +1293,12 @@ class Context(object):
             argument, the Connection instance.
         """
         @wraps(callback)
-        def wrapper(ssl, alert, arg):
-            callback(Connection._reverse_mapping[ssl])
+        def wrapper(ssl, alert, arg):  # type: ignore[no-untyped-def]
+            try:
+                callback(Connection._reverse_mapping[ssl])
+            except Exception:
+                sys.excepthook(*sys.exc_info())
+                return _lib.SSL_TLSEXT_ERR_ALERT_FATAL
             return 0
 
         self._tlsext_servername_callback = _ffi.callback(
